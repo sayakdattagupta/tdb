@@ -36,24 +36,33 @@ int main(int argc, char* argv[])
     else
     {
         int status;
+        pid_t result;
 
-        pid_t result = waitpid(child, &status, 0);
+        do {
+            result = waitpid(child,&status,0);
+            if(result<0)
+            {
+                perror("waitpid failed");
+                return 1;
+            }
 
-        if(result<0)
-        {
-            perror("waitpid failed");
-            return 1;
-        }
-
-        if(WIFSTOPPED(status)) {
-            printf("Child stopped by signal %d\n", WSTOPSIG(status));
-        } 
-        if(WIFEXITED(status)) {
-            printf("Child exited normally with status %d\n", WEXITSTATUS(status));
-        }
-        if(WIFSIGNALED(status)) {
-            printf("Child was killed by signal %d\n", WTERMSIG(status));
-        }
+            if(WIFSTOPPED(status)) {
+                printf("Child stopped by signal %d\n",WSTOPSIG(status));
+                if(ptrace(PTRACE_CONT,child,NULL,NULL)<0)
+                {
+                    perror("could not resume");
+                    return 1;
+                }
+            } 
+            if(WIFEXITED(status)) {
+                printf("Child exited normally with status %d\n", WEXITSTATUS(status));
+                break;
+            }
+            if(WIFSIGNALED(status)) {
+                printf("Child was killed by signal %d\n", WTERMSIG(status));
+                break;
+            }
+        }while(result>=0);
     }
 
     return 0;
