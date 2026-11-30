@@ -1,5 +1,7 @@
 #include <stdio.h>
 #include <sys/types.h>
+#include <sys/ptrace.h>
+#include <sys/wait.h>
 #include <unistd.h>
 
 int main(int argc, char* argv[])
@@ -19,11 +21,39 @@ int main(int argc, char* argv[])
     }
     else if(child==0)
     {
-        printf("child: %d parent: %d\n",getpid(),getppid());
+        if(ptrace(PTRACE_TRACEME,0,NULL,NULL)<0)
+        {
+            perror("ptrace failed");
+            _exit(1);
+        }
+
+        if(execvp(argv[1],&argv[1])<0)
+        {
+            perror("exec failed");
+            _exit(1);
+        }
     }
     else
     {
-        printf("child: %d parent: %d\n",child,getpid());
+        int status;
+
+        pid_t result = waitpid(child, &status, 0);
+
+        if(result<0)
+        {
+            perror("waitpid failed");
+            return 1;
+        }
+
+        if(WIFSTOPPED(status)) {
+            printf("Child stopped by signal %d\n", WSTOPSIG(status));
+        } 
+        if(WIFEXITED(status)) {
+            printf("Child exited normally with status %d\n", WEXITSTATUS(status));
+        }
+        if(WIFSIGNALED(status)) {
+            printf("Child was killed by signal %d\n", WTERMSIG(status));
+        }
     }
 
     return 0;

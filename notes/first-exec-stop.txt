@@ -1,0 +1,6 @@
+Child stopped by signal 5
+Welcome to the test program
+Sum of 2 and 3 is: 5
+Sum of 3 and 4 is: 7
+Sum of 4 and 5 is: 9
+Thanks for using my program!
