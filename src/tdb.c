@@ -1,4 +1,7 @@
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <errno.h>
 #include <sys/types.h>
 #include <sys/ptrace.h>
 #include <sys/wait.h>
@@ -11,6 +14,34 @@ int main(int argc, char* argv[])
         fprintf(stderr, "Format should be 'tdb <program_path> <offset>'\n");
         return 1;
     }
+
+    const char *stroff = argv[2];
+    char *endptr;
+    errno = 0;
+
+    unsigned long offset = strtoul(stroff,&endptr,16);
+
+    if (strchr(stroff, '-') != NULL) {
+        fprintf(stderr,"Negative values are not allowed\n");
+        return 1;
+    }
+
+    if (endptr == stroff) {
+        fprintf(stderr,"No hex digits found\n");
+        return 1;
+    }
+
+    if (*endptr != '\0') {
+        fprintf(stderr,"Leftover character\n");
+        return 1;
+    }
+
+    if (errno == ERANGE) {
+        fprintf(stderr,"Number out of range\n");
+        return 1;
+    }
+
+    printf("[tdb] offset: 0x%lX\n", offset);
 
     pid_t child = fork();
 
