@@ -6,6 +6,7 @@
 #include <sys/ptrace.h>
 #include <sys/wait.h>
 #include <unistd.h>
+#include <limits.h>
 
 int main(int argc, char* argv[])
 {
@@ -68,6 +69,7 @@ int main(int argc, char* argv[])
     {
         int status;
         pid_t result;
+        int flag = 1;
 
         do {
             result = waitpid(child,&status,0);
@@ -79,6 +81,30 @@ int main(int argc, char* argv[])
 
             if(WIFSTOPPED(status)) {
                 printf("Child stopped by signal %d\n",WSTOPSIG(status));
+                char path[PATH_MAX];
+
+                if(snprintf(path,sizeof(path),"/proc/%ld/maps",(long)result)<0)
+                {
+                    perror("pid path parsing error");
+                    return 1;
+                }
+
+                FILE *fp = fopen(path,"r");
+
+                if(fp==NULL)
+                {
+                    perror("error opening pid map");
+                    return 1;
+                }
+
+                char linbuff[512];
+
+                while (fgets(linbuff, sizeof(linbuff), fp) != NULL) {
+                    printf("%s", linbuff);
+                }
+
+                fclose(fp);
+
                 if(ptrace(PTRACE_CONT,child,NULL,NULL)<0)
                 {
                     perror("could not resume");
@@ -93,7 +119,7 @@ int main(int argc, char* argv[])
                 printf("Child was killed by signal %d\n", WTERMSIG(status));
                 break;
             }
-        }while(result>=0);
+        }while(result>=0&&flag!=0);
     }
 
     return 0;

@@ -1,0 +1,22 @@
+Welcome to the test program
+Sum of 2 and 3 is: 5
+Sum of 3 and 4 is: 7
+Sum of 4 and 5 is: 9
+Thanks for using my program!
+[tdb] offset: 0x1149
+Child stopped by signal 5
+558a1112a000-558a1112b000 r--p 00000000 08:02 786721                     /home/sdg/tdb/target/testprog
+558a1112b000-558a1112c000 r-xp 00001000 08:02 786721                     /home/sdg/tdb/target/testprog
+558a1112c000-558a1112d000 r--p 00002000 08:02 786721                     /home/sdg/tdb/target/testprog
+558a1112d000-558a1112f000 rw-p 00002000 08:02 786721                     /home/sdg/tdb/target/testprog
+7fd10e927000-7fd10e92b000 r--p 00000000 00:00 0                          [vvar]
+7fd10e92b000-7fd10e92d000 r--p 00000000 00:00 0                          [vvar_vclock]
+7fd10e92d000-7fd10e92f000 r-xp 00000000 00:00 0                          [vdso]
+7fd10e92f000-7fd10e930000 r--p 00000000 08:02 2886650                    /usr/lib/ld-linux-x86-64.so.2
+7fd10e930000-7fd10e95d000 r-xp 00001000 08:02 2886650                    /usr/lib/ld-linux-x86-64.so.2
+7fd10e95d000-7fd10e96c000 r--p 0002e000 08:02 2886650                    /usr/lib/ld-linux-x86-64.so.2
+7fd10e96c000-7fd10e96f000 rw-p 0003d000 08:02 2886650                    /usr/lib/ld-linux-x86-64.so.2
+7fd10e96f000-7fd10e970000 rw-p 00000000 00:00 0 
+7ffd2b33f000-7ffd2b360000 rw-p 00000000 00:00 0                          [stack]
+ffffffffff600000-ffffffffff601000 --xp 00000000 00:00 0                  [vsyscall]
+Child exited normally with status 0
