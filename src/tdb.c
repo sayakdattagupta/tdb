@@ -5,6 +5,7 @@
 #include <sys/types.h>
 #include <sys/ptrace.h>
 #include <sys/wait.h>
+#include <sys/user.h>
 #include <stdint.h>
 #include <unistd.h>
 #include <limits.h>
@@ -75,6 +76,9 @@ int main(int argc, char* argv[])
         unsigned long base = 0;
         unsigned long break_addr = 0;
         unsigned long pdata;
+        struct user_regs_struct regs;
+        int hitc = 0;
+
 
         char rpath[PATH_MAX];
 
@@ -156,7 +160,7 @@ int main(int argc, char* argv[])
                     errno = 0;
                     unsigned long trap_data = (pdata & ~0xFFL) | 0xCC;
                     ptrace(PTRACE_POKEDATA,child,(void*)break_addr,(void*)trap_data);
-                    
+
                     if(errno)
                     {
                         perror("error poking");
@@ -165,7 +169,7 @@ int main(int argc, char* argv[])
 
                     errno = 0;
                     unsigned long pmdata = ptrace(PTRACE_PEEKDATA,child,(void*)break_addr,NULL);
-                    
+
                     if(errno)
                     {
                         perror("unable to peek");
@@ -174,15 +178,35 @@ int main(int argc, char* argv[])
 
                     printf("trap word: 0x%lx\n",pmdata);
 
-
                     flag = 1;
 
                 }
 
                 long int handback;
 
-                if(WSTOPSIG(status)==SIGTRAP)
+                if(WSTOPSIG(status)==SIGTRAP) {
+                    errno=0;
                     handback = 0;
+                    ptrace(PTRACE_GETREGS,child,NULL,&regs);
+                    if(errno)
+                    {
+                        perror("error accessing regs");
+                        return 1;
+                    }
+
+                    if(regs.rip==break_addr+1)
+                    {
+                        hitc+=1;
+                        printf("\n");
+                        printf("hit #%d\n",hitc);
+                        printf("rip: 0x%llx\n",regs.rip);
+                        printf("rsp: 0x%llx\n",regs.rsp);
+                        printf("rbp: 0x%llx\n",regs.rbp);
+                        printf("rax: 0x%llx\n",regs.rax);
+                        printf("rdi: 0x%llx\n",regs.rdi);
+                        printf("rsi: 0x%llx\n",regs.rsi);
+                    }
+                }
                 else
                     handback = WSTOPSIG(status);
 
