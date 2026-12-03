@@ -8,6 +8,7 @@
 #include <stdint.h>
 #include <unistd.h>
 #include <limits.h>
+#include <signal.h>
 
 int main(int argc, char* argv[])
 {
@@ -73,6 +74,7 @@ int main(int argc, char* argv[])
         int flag = 0;
         unsigned long base = 0;
         unsigned long break_addr = 0;
+        unsigned long pdata;
 
         char rpath[PATH_MAX];
 
@@ -141,7 +143,7 @@ int main(int argc, char* argv[])
                     }
 
                     errno = 0;
-                    unsigned long pdata = ptrace(PTRACE_PEEKDATA,child,(void*)break_addr,NULL);
+                    pdata = ptrace(PTRACE_PEEKDATA,child,(void*)break_addr,NULL);
                     if(errno)
                     {
                         perror("unable to peek");
@@ -151,11 +153,40 @@ int main(int argc, char* argv[])
                     printf("word: 0x%lx\n",pdata);
                     printf("low 8: 0x%02x\n",lowb);
 
+                    errno = 0;
+                    unsigned long trap_data = (pdata & ~0xFFL) | 0xCC;
+                    ptrace(PTRACE_POKEDATA,child,(void*)break_addr,(void*)trap_data);
+                    
+                    if(errno)
+                    {
+                        perror("error poking");
+                        return 1;
+                    }
+
+                    errno = 0;
+                    unsigned long pmdata = ptrace(PTRACE_PEEKDATA,child,(void*)break_addr,NULL);
+                    
+                    if(errno)
+                    {
+                        perror("unable to peek");
+                        return 1;
+                    }
+
+                    printf("trap word: 0x%lx\n",pmdata);
+
+
                     flag = 1;
 
                 }
 
-                if(ptrace(PTRACE_CONT,child,NULL,NULL)<0)
+                long int handback;
+
+                if(WSTOPSIG(status)==SIGTRAP)
+                    handback = 0;
+                else
+                    handback = WSTOPSIG(status);
+
+                if(ptrace(PTRACE_CONT,child,NULL,(void*)handback)<0)
                 {
                     perror("could not resume");
                     return 1;

@@ -1,0 +1,11 @@
+[tdb] offset: 0x1149
+Child stopped by signal 5
+base: 0x556e10b5e000
+offset: 0x1149
+base+offset: 0x556e10b5f149
+word: 0x89fc7d89e5894855
+low 8: 0x55
+trap word: 0x89fc7d89e58948cc
+Child stopped by signal 5
+Child stopped by signal 11
+Child was killed by signal 11
