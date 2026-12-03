@@ -243,12 +243,9 @@ int main(int argc, char* argv[])
                             return 1;
                         }
 
-                        if(WIFSTOPPED(sstatus)){
-                            if(WSTOPSIG(sstatus)!=SIGTRAP)
-                            {
+                        if(!WIFSTOPPED(sstatus) || WSTOPSIG(sstatus)!=SIGTRAP){
                                 fprintf(stderr,"not a SIGTRAP\n");
                                 return 1;
-                            }
                         }
 
                         errno = 0;
