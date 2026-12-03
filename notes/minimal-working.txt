@@ -1,0 +1,29 @@
+Welcome to the test program
+Sum of 2 and 3 is: 5
+Sum of 3 and 4 is: 7
+Sum of 4 and 5 is: 9
+Thanks for using my program!
+
+[tdb] breakpoint set at 0x564069d82149 (original byte 0x55)
+
+[tdb] hit #1
+  rip: 0x0000564069d8214a   rax: 0x0000000000000002
+  rsp: 0x00007ffed3eb2688   rdi: 0x0000000000000002
+  rbp: 0x00007ffed3eb26a0   rsi: 0x0000000000000003
+
+
+[tdb] hit #2
+  rip: 0x0000564069d8214a   rax: 0x0000000000000003
+  rsp: 0x00007ffed3eb2688   rdi: 0x0000000000000003
+  rbp: 0x00007ffed3eb26a0   rsi: 0x0000000000000004
+
+
+[tdb] hit #3
+  rip: 0x0000564069d8214a   rax: 0x0000000000000004
+  rsp: 0x00007ffed3eb2688   rdi: 0x0000000000000004
+  rbp: 0x00007ffed3eb26a0   rsi: 0x0000000000000005
+
+
+[tdb] Child exited normally with status 0
+
+[tdb] Number of hits: 3
