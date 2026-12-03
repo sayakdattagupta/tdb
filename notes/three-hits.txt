@@ -1,0 +1,41 @@
+Welcome to the test program
+Sum of 2 and 3 is: 5
+Sum of 3 and 4 is: 7
+Sum of 4 and 5 is: 9
+Thanks for using my program!
+[tdb] offset: 0x1149
+Child stopped by signal 5
+base: 0x558e70306000
+offset: 0x1149
+base+offset: 0x558e70307149
+word: 0x89fc7d89e5894855
+low 8: 0x55
+trap word: 0x89fc7d89e58948cc
+Child stopped by signal 5
+
+hit #1
+rip: 0x558e7030714a
+rsp: 0x7ffc6d94e088
+rbp: 0x7ffc6d94e0a0
+rax: 0x2
+rdi: 0x2
+rsi: 0x3
+Child stopped by signal 5
+
+hit #2
+rip: 0x558e7030714a
+rsp: 0x7ffc6d94e088
+rbp: 0x7ffc6d94e0a0
+rax: 0x3
+rdi: 0x3
+rsi: 0x4
+Child stopped by signal 5
+
+hit #3
+rip: 0x558e7030714a
+rsp: 0x7ffc6d94e088
+rbp: 0x7ffc6d94e0a0
+rax: 0x4
+rdi: 0x4
+rsi: 0x5
+Child exited normally with status 0

@@ -76,6 +76,7 @@ int main(int argc, char* argv[])
         unsigned long base = 0;
         unsigned long break_addr = 0;
         unsigned long pdata;
+        unsigned long trap_data;
         struct user_regs_struct regs;
         int hitc = 0;
 
@@ -158,9 +159,8 @@ int main(int argc, char* argv[])
                     printf("low 8: 0x%02x\n",lowb);
 
                     errno = 0;
-                    unsigned long trap_data = (pdata & ~0xFFL) | 0xCC;
+                    trap_data = (pdata & ~0xFFL) | 0xCC;
                     ptrace(PTRACE_POKEDATA,child,(void*)break_addr,(void*)trap_data);
-
                     if(errno)
                     {
                         perror("error poking");
@@ -205,6 +205,60 @@ int main(int argc, char* argv[])
                         printf("rax: 0x%llx\n",regs.rax);
                         printf("rdi: 0x%llx\n",regs.rdi);
                         printf("rsi: 0x%llx\n",regs.rsi);
+
+                        errno = 0;
+                        ptrace(PTRACE_POKEDATA,child,(void*)break_addr,(void*)pdata);
+                        if(errno)
+                        {
+                            perror("could not restore original code");
+                            return 1;
+                        }
+
+                        regs.rip = break_addr;
+
+                        errno = 0;
+                        ptrace(PTRACE_SETREGS,child,NULL,&regs);
+                        if(errno)
+                        {
+                            perror("could not reset regs");
+                            return 1;
+                        }
+
+                        errno = 0;
+                        ptrace(PTRACE_SINGLESTEP,child,NULL,NULL);
+                        if(errno)
+                        {
+                            perror("could not singlestep");
+                            return 1;
+                        }
+
+                        pid_t sresult;
+                        int sstatus = 0;
+
+                        sresult = waitpid(child,&sstatus,0);
+
+                        if(sresult<0)
+                        {
+                            perror("singlestep waitpid failed");
+                            return 1;
+                        }
+
+                        if(WIFSTOPPED(sstatus)){
+                            if(WSTOPSIG(sstatus)!=SIGTRAP)
+                            {
+                                fprintf(stderr,"not a SIGTRAP\n");
+                                return 1;
+                            }
+                        }
+
+                        errno = 0;
+                        ptrace(PTRACE_POKEDATA,child,(void*)break_addr,(void*)trap_data);
+                        if(errno)
+                        {
+                            perror("rearming failed");
+                            return 1;
+                        }
+
                     }
                 }
                 else
