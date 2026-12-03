@@ -5,6 +5,7 @@
 #include <sys/types.h>
 #include <sys/ptrace.h>
 #include <sys/wait.h>
+#include <stdint.h>
 #include <unistd.h>
 #include <limits.h>
 
@@ -69,7 +70,9 @@ int main(int argc, char* argv[])
     {
         int status;
         pid_t result;
-        int flag = 1;
+        int flag = 0;
+        unsigned long base = 0;
+        unsigned long break_addr = 0;
 
         char rpath[PATH_MAX];
 
@@ -89,50 +92,67 @@ int main(int argc, char* argv[])
 
             if(WIFSTOPPED(status)) {
                 printf("Child stopped by signal %d\n",WSTOPSIG(status));
-                char path[PATH_MAX];
 
-                if(snprintf(path,sizeof(path),"/proc/%ld/maps",(long)result)<0)
-                {
-                    perror("pid path parsing error");
-                    return 1;
-                }
+                if(flag==0) {
 
-                FILE *fp = fopen(path,"r");
-
-                if(fp==NULL)
-                {
-                    perror("error opening pid map");
-                    return 1;
-                }
-
-                unsigned long base = 0;
-                char linbuff[PATH_MAX + 128];
-                char* exe = rpath;
+                    char path[PATH_MAX];
+                    char linbuff[PATH_MAX + 128];
+                    char* exe = rpath;
 
 
-                while(fgets(linbuff, sizeof(linbuff), fp) != NULL) {
-                    unsigned long start, end, off;
-                    char name[PATH_MAX];
-
-
-                    int n = sscanf(linbuff, "%lx-%lx %*s %lx %*s %*u %4095s",
-                            &start, &end, &off, name);
-
-                    if (n == 4 && off == 0 && strcmp(name, exe) == 0) {
-                        base = start;
-                        printf("base: 0x%lx\n",base);
-                        printf("offset: 0x%lx\n",offset);
-                        printf("base+offset: 0x%lx\n",base+offset);
-                        break;
+                    if(snprintf(path,sizeof(path),"/proc/%ld/maps",(long)result)<0)
+                    {
+                        perror("pid path parsing error");
+                        return 1;
                     }
-                }
 
-                fclose(fp);
+                    FILE *fp = fopen(path,"r");
 
-                if(!base)
-                {
-                    fprintf(stderr,"could not resolve base\n");
-                    return 1;
+                    if(fp==NULL)
+                    {
+                        perror("error opening pid map");
+                        return 1;
+                    }
+
+                    while(fgets(linbuff, sizeof(linbuff), fp) != NULL) {
+                        unsigned long start, end, off;
+                        char name[PATH_MAX];
+
+
+                        int n = sscanf(linbuff, "%lx-%lx %*s %lx %*s %*u %4095s",
+                                &start, &end, &off, name);
+
+                        if (n == 4 && off == 0 && strcmp(name, exe) == 0) {
+                            base = start;
+                            printf("base: 0x%lx\n",base);
+                            printf("offset: 0x%lx\n",offset);
+                            printf("base+offset: 0x%lx\n",base+offset);
+                            break_addr = base+offset;
+                            break;
+                        }
+                    }
+
+                    fclose(fp);
+
+                    if(!base)
+                    {
+                        fprintf(stderr,"could not resolve base\n");
+                        return 1;
+                    }
+
+                    errno = 0;
+                    unsigned long pdata = ptrace(PTRACE_PEEKDATA,child,(void*)break_addr,NULL);
+                    if(errno)
+                    {
+                        perror("unable to peek");
+                        return 1;
+                    }
+                    uint8_t lowb = (uint8_t)(pdata & 0xFF);
+                    printf("word: 0x%lx\n",pdata);
+                    printf("low 8: 0x%02x\n",lowb);
+
+                    flag = 1;
+
                 }
 
                 if(ptrace(PTRACE_CONT,child,NULL,NULL)<0)
@@ -149,7 +169,7 @@ int main(int argc, char* argv[])
                 printf("Child was killed by signal %d\n", WTERMSIG(status));
                 break;
             }
-        }while(result>=0&&flag!=0);
+        }while(result>=0);
     }
 
     return 0;
