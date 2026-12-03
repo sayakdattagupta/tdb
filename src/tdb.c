@@ -71,6 +71,14 @@ int main(int argc, char* argv[])
         pid_t result;
         int flag = 1;
 
+        char rpath[PATH_MAX];
+
+        if(realpath(argv[1],rpath)==NULL)
+        {
+            perror("could not resolve path");
+            return 1;
+        }
+
         do {
             result = waitpid(child,&status,0);
             if(result<0)
@@ -97,13 +105,35 @@ int main(int argc, char* argv[])
                     return 1;
                 }
 
-                char linbuff[512];
+                unsigned long base = 0;
+                char linbuff[PATH_MAX + 128];
+                char* exe = rpath;
 
-                while (fgets(linbuff, sizeof(linbuff), fp) != NULL) {
-                    printf("%s", linbuff);
+
+                while(fgets(linbuff, sizeof(linbuff), fp) != NULL) {
+                    unsigned long start, end, off;
+                    char name[PATH_MAX];
+
+
+                    int n = sscanf(linbuff, "%lx-%lx %*s %lx %*s %*u %4095s",
+                            &start, &end, &off, name);
+
+                    if (n == 4 && off == 0 && strcmp(name, exe) == 0) {
+                        base = start;
+                        printf("base: 0x%lx\n",base);
+                        printf("offset: 0x%lx\n",offset);
+                        printf("base+offset: 0x%lx\n",base+offset);
+                        break;
+                    }
                 }
 
                 fclose(fp);
+
+                if(!base)
+                {
+                    fprintf(stderr,"could not resolve base\n");
+                    return 1;
+                }
 
                 if(ptrace(PTRACE_CONT,child,NULL,NULL)<0)
                 {

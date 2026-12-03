@@ -1,0 +1,11 @@
+Welcome to the test program
+Sum of 2 and 3 is: 5
+Sum of 3 and 4 is: 7
+Sum of 4 and 5 is: 9
+Thanks for using my program!
+[tdb] offset: 0x1149
+Child stopped by signal 5
+base: 0x55d09511a000
+offset: 0x1149
+base+offset: 0x55d09511b149
+Child exited normally with status 0
