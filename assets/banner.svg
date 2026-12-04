@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 204" width="430" height="204">
+  <title>tdb</title>
+  <rect x="6" y="6" width="418" height="192" fill="none" stroke="#E10600" stroke-width="12"/>
+  <g fill="#E10600" fill-rule="evenodd" transform="translate(4 -8)">
+    <!-- t -->
+    <path d="M70 50 H96 V85 H124 V109 H96 V146 H124 V170 H84 L70 156 V109 H50 V85 H70 Z"/>
+    <!-- d -->
+    <path d="M162 85 H222 V50 H248 V170 H162 L148 156 V99 Z M174 109 V146 H222 V109 Z"/>
+    <!-- b -->
+    <path d="M272 50 H298 V85 H358 L372 99 V156 L358 170 H272 Z M298 109 H346 V146 H298 Z"/>
+  </g>
+</svg>

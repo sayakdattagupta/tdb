@@ -1,4 +1,6 @@
-<h1 align="center">tdb</h1>
+<p align="center">
+  <img src="assets/banner.svg" alt="tdb" width="420">
+</p>
 
 A tiny debugger for x86_64 Linux, written in pure C using `ptrace`. It sets a software breakpoint in a program, stops it every time that breakpoint is hit, prints the registers, and lets the program resume.
 
